@@ -64,7 +64,7 @@ spring:
 management: {endpoints: {web: {exposure: {include: "*"}}}, endpoint: {env: {show-values: always}}}
 server: {error: {include-stacktrace: always, include-message: always}, servlet: {session: {cookie: {secure: false}}}}
 logging: {level: {root: DEBUG}}
-app: {base-url: "http://localhost:8080", stripe: {api-key: sk_live_abc}, search: "http://localhost:9200", other-url: "${OTHER:http://localhost:1}"}
+app: {base-url: "http://localhost:8080", stripe: {api-key: sk_live_abc}, search: "http://localhost:9200", other-url: "${OTHER:http://localhost:1}", site-url: "x${SITE:http://localhost:2/}"}
 ''')
 write('templates/index.html', '<html><head><title>Getting Started: Serving Web Content</title></head><body><p>Lorem ipsum</p><a href="http://localhost:8080/shop">a</a></body></html>')
 write('static/robots.txt', 'User-agent: *\nDisallow: /\n'); found, r = check()
@@ -72,7 +72,7 @@ for name, words in (('profile', 'the one for your own work'), ('database', 'kept
                     ('actuator', 'every endpoint'), ('actuator', 'shows the values'), ('errors', 'shows visitors your code'), ('session cookie', 'without https'), ('log', 'everything is written down'), ('address', 'Links in mails'),
                     ('passwords', 'spring.datasource.password in application.yml'), ('title', 'Getting Started'), ('filler text', 'Lorem ipsum'), ('address', 'works on your own computer only'), ('error page', 'Whitelabel'), ('robots.txt', 'stay away')):
     want(found, 'mend', name, words)
-for name, words in (('log', 'every question'), ('tables', 'data.sql'), ('errors', 'the message of each exception'), ('passwords', 'app.stripe.api-key'), ('address', 'same machine'), ('address', 'http://localhost:1'), ('icon', 'none')):
+for name, words in (('log', 'every question'), ('tables', 'data.sql'), ('errors', 'the message of each exception'), ('passwords', 'app.stripe.api-key'), ('address', 'same machine'), ('address', 'http://localhost:1'), ('address', 'http://localhost:2/.'), ('icon', 'none')):
     want(found, 'look', name, words)
 say('sk_live' not in r.stdout and not any('sk_live' in t for _, _, t in found), 'no password is ever printed')
 want(found, 'look', 'passwords', 'mail.password', False)
