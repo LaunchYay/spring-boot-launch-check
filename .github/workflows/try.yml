@@ -1,0 +1,19 @@
+name: try
+on: [push, workflow_dispatch]
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {boot: 4.2.1, java: 25}
+          - {boot: 4.1.4, java: 21}
+          - {boot: 4.0.11, java: 17}
+          - {boot: 3.5.16, java: 17}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '${{ matrix.java }}'}
+      - run: mvn -B -ntp -q install
+      - run: python3 tests/smoke.py ${{ matrix.boot }}
