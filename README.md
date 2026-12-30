@@ -16,7 +16,7 @@ mvn io.github.launchyay:launch-check-maven-plugin:1.0.0:check
 [INFO]        templates/error/404.html, or templates/error.html for all
 [INFO] LOOK tables: changed by the app itself, and it never tells you what it couldn't change
 [INFO]        spring.jpa.hibernate.ddl-auto in application-prod.yml
-[ERROR] 3 to mend before you launch
+[ERROR] 3 to mend before you launch. With -Dstop=false the build goes on
 ```
 
 `MEND` hurts a launch, `LOOK` needs your judgment. Nothing has to be added to your project for this.
