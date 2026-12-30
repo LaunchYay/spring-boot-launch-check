@@ -29,7 +29,7 @@ final class Settings {
         /** Null when only the environment gives it, so there is nothing to judge. */
         final String text;
         final String file;
-        /** True when the environment can replace it: the text is the default of a ${NAME:default}. */
+        /** True when the environment can replace it or a part of it, as in ${NAME:default}. */
         final boolean changeable;
 
         Value(String key, String text, String file, boolean changeable) {
@@ -180,8 +180,7 @@ final class Settings {
     private void put(String key, String text, String file) {
         String plain = text == null ? "" : text.trim();
         Matcher m = FROM_OUTSIDE.matcher(plain);
-        boolean changeable = m.matches();
-        values.put(bare(key), new Value(key, changeable ? m.group(1) : plain, file, changeable));
+        values.put(bare(key), new Value(key, m.matches() ? m.group(1) : plain, file, plain.contains("${")));
     }
 
     /** Spring's relaxed names: show-sql, showSql and SHOW_SQL are one. */

@@ -18,7 +18,7 @@ import org.jsoup.nodes.Element;
 
 /** What the project itself says: settings, templates and dependencies. It asks nothing of any server. */
 final class ProjectChecks {
-    private static final Pattern LOCAL = Pattern.compile("https?://(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|[a-z0-9.-]+\\.(?:local|test))(?=[:/\\s\"'?#]|$)[^\\s\"'<>)]*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LOCAL = Pattern.compile("https?://(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|[a-z0-9.-]+\\.(?:local|test))(?=[:/\\s\"'?#]|$)[^\\s\"'<>)}]*", Pattern.CASE_INSENSITIVE);
     /** app.url, site.base-url, web.redirect-uri: an address that goes out to visitors. */
     private static final Pattern PUBLIC_KEY = Pattern.compile("(?i)(.*\\.)?(app|site|web|website|front-?end|public)\\.(url|uri|address|domain|host)|(.*\\.)?[^.]*(base|site|public|front-?end|domain|redirect|callback)[^.]*");
     private static final Pattern SECRET = Pattern.compile("(?i)(^|[.\\-_])(password|passwd|secret|secret-?key|client-?secret|api-?key|access-?key|private-?key|token)$");
@@ -85,7 +85,7 @@ final class ProjectChecks {
 
     private void profile() {
         Settings.Value v = set.when("spring.profiles.active", "(.*,)?\\s*(dev|develop|development|local|test)\\s*(,.*)?");
-        wrong(v, "profile", "the one for your own work is on by itself, so the live app starts with it too");
+        wrong(v, "profile", "the one for your own work is on by itself, so the live app gets it too unless its start says otherwise");
         if (v == null) {
             say(Level.OK, "profile", set.profile.isEmpty() ? "none for work is switched on" : "read with '" + set.profile + "'", "");
         }
@@ -99,9 +99,10 @@ final class ProjectChecks {
             look(set.when(key, "jdbc:h2:.*"), "database", "H2 in a file. Is that file on a disk that stays, and in your backup?");
         }
         boolean told = set.has(key) || set.has("spring.datasource.jndi-name");
-        if (!told && lib("spring-jdbc") && lib("h2", "hsqldb", "derby")
-                && !lib("postgresql", "mysql-connector-j", "mariadb-java-client", "mssql-jdbc", "ojdbc11", "ojdbc17", "sqlite-jdbc")) {
-            say(Level.MEND, "database", "no address in the settings, so Spring Boot starts one in memory and every restart empties it", "spring.datasource.url");
+        if (!told && lib("spring-jdbc") && lib("h2", "hsqldb", "derby")) {
+            boolean other = lib("postgresql", "mysql-connector-j", "mariadb-java-client", "mssql-jdbc", "ojdbc11", "ojdbc17", "sqlite-jdbc");
+            say(other ? Level.LOOK : Level.MEND, "database", "no address in the settings, so " + (other ? "without one from your server " : "")
+                    + "Spring Boot starts one in memory and every restart empties it", "spring.datasource.url");
         } else if (memory == null && told) {
             say(Level.OK, "database", "not in memory", "");
         }
@@ -191,7 +192,7 @@ final class ProjectChecks {
                 if (PUBLIC_KEY.matcher(v.key).matches()) {
                     wrong(v, "address", m.group() + ". Links in mails and sign-ins are made from it");
                 } else {
-                    look(v, "address", m.group() + ". Right only for something on the same machine");
+                    look(v, "address", m.group() + ". Right only for something on the same machine" + (v.changeable ? ", or when the environment says otherwise" : ""));
                 }
             }
         }
